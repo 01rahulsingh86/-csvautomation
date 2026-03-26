@@ -1,0 +1,12 @@
+{
+  "cart": {
+    "productId": "",
+    "quantity": 1,
+    "sessionId": "",
+    "timestamp": "{{timestamp()}}",
+    "metadata": {
+      "source": "web",
+      "campaign": "{{randomString(10)}}"
+    }
+  }
+}

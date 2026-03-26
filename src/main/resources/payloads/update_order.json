@@ -1,0 +1,8 @@
+{
+  "order": {
+    "status": "",
+    "updatedAt": "",
+    "updatedBy": "testuser",
+    "notes": "Order updated via automated test {{date(yyyy-MM-dd HH:mm:ss)}}"
+  }
+}

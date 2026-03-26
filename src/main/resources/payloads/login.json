@@ -1,0 +1,11 @@
+{
+  "credentials": {
+    "username": "testuser@example.com",
+    "password": "testpassword123"
+  },
+  "rememberMe": true,
+  "deviceInfo": {
+    "userAgent": "{{randomString(20)}}",
+    "deviceId": "{{uuid()}}"
+  }
+}

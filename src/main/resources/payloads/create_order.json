@@ -1,0 +1,35 @@
+{
+  "order": {
+    "productId": "",
+    "cartId": "",
+    "userId": "",
+    "orderId": "",
+    "timestamp": "",
+    "billing": {
+      "firstName": "John",
+      "lastName": "Doe",
+      "email": "{{randomEmail()}}",
+      "phone": "{{randomInt(1000000000,9999999999)}}"
+    },
+    "shipping": {
+      "address": "123 Test Street",
+      "city": "Test City",
+      "state": "TS",
+      "zipCode": "{{randomInt(10000,99999)}}",
+      "country": "US"
+    },
+    "payment": {
+      "method": "credit_card",
+      "cardNumber": "4111111111111111",
+      "expiryDate": "12/25",
+      "cvv": "{{randomInt(100,999)}}"
+    },
+    "items": [
+      {
+        "productId": "{{productId}}",
+        "quantity": 1,
+        "price": 99.99
+      }
+    ]
+  }
+}

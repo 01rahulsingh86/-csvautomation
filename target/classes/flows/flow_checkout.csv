@@ -1,0 +1,9 @@
+step,api_name,method,url,headers,body_file,overrides,extract,assertions,depends_on,retry,condition
+1,login,POST,/api/auth/login,,payloads/login.json,,"token:$.data.token","status:200;response.data.token:not_null",,3,
+2,getProfile,GET,/api/user/profile,"Authorization:Bearer {{token}}",,,"userId:$.data.id;username:$.data.username","status:200;response.data.id:not_null","login",2,
+3,getProducts,GET,/api/products,"Authorization:Bearer {{token}}",,,"productId:$.data[0].id;productName:$.data[0].name","status:200;response.data:not_null","login",2,
+4,addToCart,POST,/api/cart/add,"Authorization:Bearer {{token}}",payloads/add_to_cart.json,"cart.productId={{productId}};cart.quantity=1;cart.sessionId={{uuid()}}","cartId:$.data.id","status:200;response.data.id:not_null","getProducts",3,
+5,createOrder,POST,/api/orders,"Authorization:Bearer {{token}};x-user-id:{{userId}}",payloads/create_order.json,"order.productId={{productId}};order.cartId={{cartId}};order.userId={{userId}};order.orderId={{uuid()}};order.timestamp={{timestamp()}}","orderId:$.data.id;orderStatus:$.data.status","status:201;response.data.id:not_null;response.data.status:pending","addToCart",3,
+6,getOrderStatus,GET,/api/orders/{{orderId}},"Authorization:Bearer {{token}}",,,"finalStatus:$.data.status;orderTotal:$.data.total","status:200;response.data.status:not_null","createOrder",2,
+7,updateOrder,PUT,/api/orders/{{orderId}}/status,"Authorization:Bearer {{token}};Content-Type:application/json",payloads/update_order.json,"order.status=confirmed;order.updatedAt={{date(yyyy-MM-dd HH:mm:ss)}}","updatedStatus:$.data.status","status:200;response.data.status:confirmed","getOrderStatus",2,
+8,deleteOrder,DELETE,/api/orders/{{orderId}},"Authorization:Bearer {{token}}",,,"deleted:$.data.deleted","status:200;response.data.deleted:true","updateOrder",2,

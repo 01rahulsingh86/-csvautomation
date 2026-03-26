@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Test Execution Report</title>
+    <style>
+body {
+    font-family: Arial, sans-serif;
+    margin: 5px;
+    padding: 0;
+    background-color: #ffffff;
+    color: #000000;
+    font-size: 12px;
+}
+
+.container {
+    width: 100%;
+    margin: 0;
+    padding: 5px;
+}
+
+header {
+    background: #ffffff;
+    color: #000000;
+    padding: 5px;
+    border: 1px solid #000000;
+    margin-bottom: 5px;
+}
+
+header h1 {
+    margin: 0 0 5px 0;
+    font-size: 14px;
+    text-align: left;
+    color: #000000;
+    font-weight: normal;
+    font-family: Arial, sans-serif;
+}
+
+.summary {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.summary-item {
+    text-align: center;
+}
+
+.summary-item .label {
+    display: block;
+    font-size: 0.9em;
+    opacity: 0.9;
+    margin-bottom: 5px;
+}
+
+.summary-item .value {
+    display: block;
+    font-size: 1.5em;
+    font-weight: bold;
+}
+
+.controls {
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.controls button {
+    background: #007bff;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    margin: 0 5px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background-color 0.3s;
+}
+
+.controls button:hover {
+    background: #0056b3;
+}
+
+.step {
+    background: white;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    overflow: hidden;
+    transition: transform 0.2s;
+}
+
+.step:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+.table-header {
+    display: grid;
+    grid-template-columns: 40px 2fr 2fr 2fr 80px;
+    background: #ffffff;
+    color: #000000;
+    font-weight: normal;
+    padding: 5px;
+    gap: 2px;
+    border: 1px solid #000000;
+}
+
+.header-cell {
+    padding: 3px;
+    text-align: center;
+    border-right: 1px solid #000000;
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    font-weight: normal;
+}
+
+.header-cell:last-child {
+    border-right: none;
+}
+
+.table-row {
+    display: grid;
+    grid-template-columns: 40px 2fr 2fr 2fr 80px;
+    border-bottom: 1px solid #000000;
+    min-height: 20px;
+    gap: 2px;
+    background: #ffffff;
+}
+
+
+.table-cell {
+    padding: 3px;
+    border-right: 1px solid #000000;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+    line-height: 1.2;
+    vertical-align: top;
+}
+
+.table-cell:last-child {
+    border-right: none;
+}
+
+.sno-cell {
+    text-align: center;
+    font-family: Arial, sans-serif;
+    color: #000000;
+    font-size: 10px;
+}
+
+.status-cell {
+    text-align: center;
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+}
+
+.status-indicator {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.status-indicator.success {
+    background-color: #28a745;
+    box-shadow: 0 0 10px rgba(40,167,69,0.4);
+}
+
+.status-indicator.fail {
+    background-color: #dc3545;
+    box-shadow: 0 0 10px rgba(220,53,69,0.4);
+}
+
+.status-text {
+    font-weight: bold;
+    font-size: 1.1em;
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+
+.status-text.success {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+.status-text.fail {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+
+.status-details {
+    font-size: 0.8em;
+    color: #6c757d;
+    text-align: center;
+}
+
+.step {
+    background: white;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    overflow: hidden;
+    transition: transform 0.2s;
+}
+
+.step:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+.step-header {
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-left: 5px solid #ddd;
+}
+
+.step-header.success {
+    border-left-color: #28a745;
+    background: linear-gradient(90deg, rgba(40,167,69,0.1) 0%, transparent 100%);
+}
+
+.step-header.fail {
+    border-left-color: #dc3545;
+    background: linear-gradient(90deg, rgba(220,53,69,0.1) 0%, transparent 100%);
+}
+
+.step-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.step-number {
+    background: #6c757d;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 15px;
+    font-size: 0.9em;
+    font-weight: bold;
+}
+
+.step-name {
+    font-weight: bold;
+    font-size: 1.1em;
+}
+
+.step-method {
+    background: #17a2b8;
+    color: white;
+    padding: 3px 8px;
+    border-radius: 3px;
+    font-size: 0.8em;
+    font-weight: bold;
+}
+
+.step-status {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    font-size: 0.9em;
+}
+
+.status-code {
+    padding: 3px 8px;
+    border-radius: 3px;
+    font-weight: bold;
+}
+
+.execution-time {
+    color: #6c757d;
+}
+
+.timestamp {
+    color: #6c757d;
+    font-size: 0.8em;
+}
+
+.error-message {
+    background: #f8d7da;
+    color: #721c24;
+    padding: 15px;
+    border-left: 4px solid #dc3545;
+    margin: 0 20px 10px 20px;
+    border-radius: 0 5px 5px 0;
+}
+
+.step-details {
+    padding: 0 20px 20px 20px;
+}
+
+details {
+    margin-bottom: 15px;
+    border: 1px solid #e9ecef;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+summary {
+    background: #f8f9fa;
+    padding: 15px;
+    cursor: pointer;
+    font-weight: bold;
+    border-bottom: 1px solid #e9ecef;
+    transition: background-color 0.2s;
+}
+
+summary:hover {
+    background: #e9ecef;
+}
+
+.detail-content {
+    padding: 15px;
+}
+
+.detail-row {
+    margin-bottom: 15px;
+}
+
+.detail-row:last-child {
+    margin-bottom: 0;
+}
+
+.detail-row strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #495057;
+}
+
+pre {
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+@media (max-width: 768px) {
+    .container {
+        padding: 10px;
+    }
+    
+    .step-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    
+    .step-info {
+        flex-wrap: wrap;
+    }
+    
+    .step-status {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    
+    .summary {
+        flex-direction: column;
+        gap: 10px;
+    }
+}
+
+.json-content {
+    background: #ffffff;
+    color: #000000;
+    border: 1px solid #000000;
+    padding: 5px;
+    font-family: Arial, sans-serif;
+    font-size: 9px;
+    line-height: 1.1;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    overflow-x: auto;
+    max-height: 200px;
+    overflow-y: auto;
+}
+    </style>
+    <script>
+function toggleAll() {
+    const details = document.querySelectorAll('details');
+    const allOpen = Array.from(details).every(detail => detail.open);
+    
+    details.forEach(detail => {
+        detail.open = !allOpen;
+    });
+}
+
+function showOnlyFailed() {
+    const steps = document.querySelectorAll('.step');
+    steps.forEach(step => {
+        if (step.dataset.status === 'fail') {
+            step.classList.remove('hidden');
+        } else {
+            step.classList.add('hidden');
+        }
+    });
+}
+
+function showAll() {
+    const steps = document.querySelectorAll('.step');
+    steps.forEach(step => {
+        step.classList.remove('hidden');
+    });
+}
+
+// Auto-expand failed steps
+document.addEventListener('DOMContentLoaded', function() {
+    const failedSteps = document.querySelectorAll('.step[data-status="fail"] details');
+    failedSteps.forEach(detail => {
+        detail.open = true;
+    });
+});
+    </script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚀 API Test Execution Report</h1>
+            <div class="summary">
+                <div class="summary-item">
+                    <span class="label">Generated:</span>
+                    <span class="value">2026-03-26 00:06:23</span>
+                </div>
+                <div class="summary-item">
+                    <span class="label">Total Steps:</span>
+                    <span class="value">8</span>
+                </div>
+                <div class="summary-item">
+                    <span class="label">Passed:</span>
+                    <span class="value success">0</span>
+                </div>
+                <div class="summary-item">
+                    <span class="label">Failed:</span>
+                    <span class="value fail">8</span>
+                </div>
+            </div>
+        </header>
+            <div class="test-table">
+                <div class="table-header">
+                    <div class="header-cell">Sno</div>
+                    <div class="header-cell">Test Case</div>
+                    <div class="header-cell">Request(Collapsed)</div>
+                    <div class="header-cell">Response(Collapsed)</div>
+                    <div class="header-cell">Status</div>
+                </div>
+                <div class="table-row fail" data-status="fail">
+                    <div class="table-cell sno-cell">
+                        <div class="sno">1</div>
+                    </div>
+                    <div class="table-cell testcase-cell">
+                        <div class="testcase-name">login</div>
+                        <div class="testcase-details">
+                            <div class="detail-item"><strong>Method:</strong> POST</div>
+                            <div class="detail-item"><strong>Full URL:</strong> https://reqres.in/api/auth/login</div>
+                            <div class="detail-item"><strong>Time:</strong> 16ms</div>
+                        </div>
+                    </div>
+                    <div class="table-cell request-cell">
+                        <details>
+                            <summary class="toggle-summary">Request Details</summary>
+                            <div class="request-content">
+                            </div>
+                        </details>
+                    </div>
+                    <div class="table-cell response-cell">
+                        <details>
+                            <summary class="toggle-summary">Response Details</summary>
+                            <div class="response-content">
+                                <div class="content-section">
+                                    <strong>Status Code:</strong> <span class="status-code unknown">0</span>
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+                    <div class="table-cell status-cell">
+                        <div class="status-badge fail">FAIL</div>
+                        <div class="status-details">
+                            <div>Code: 0</div>
+                            <div>Time: 16ms</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-row fail" data-status="fail">
+                    <div class="table-cell sno-cell">
+                        <div class="sno">2</div>
+                    </div>
+                    <div class="table-cell testcase-cell">
+                        <div class="testcase-name">getProfile</div>
+                        <div class="testcase-details">
+                            <div class="detail-item"><strong>Method:</strong> GET</div>
+                            <div class="detail-item"><strong>Full URL:</strong> https://reqres.in/api/user/profile</div>
+                            <div class="detail-item"><strong>Time:</strong> 511ms</div>
+                        </div>
+                    </div>
+                    <div class="table-cell request-cell">
+                        <details>
+                            <summary class="toggle-summary">Request Details</summary>
+                            <div class="request-content">
+                                <div class="content-section">
+                                    <strong>Headers:</strong>
+                                    <pre class="headers-content">Authorization: Bearer {{token}}
+</pre>
+                                </div>
+                                <div class="content-section">
+                                    <strong>Body:</strong>
+                                    <pre class="json-content">No body</pre>
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+                    <div class="table-cell response-cell">
+                        <details>
+                            <summary class="toggle-summary">Response Details</summary>
+                            <div class="response-content">
+                                <div class="content-section">
+                                    <strong>Status Code:</strong> <span class="status-code client-error">401</span>
+                                </div>
+                                <div class="content-section">
+                                    <strong>Headers:</strong>
+                                    <pre class="headers-content">date: Thu, 26 Mar 2026 07:05:54 GMT
+content-type: application/json; charset=utf-8
+content-length: 1056
+access-control-allow-origin: *
+cache-control: no-store
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+etag: W/&quot;420-OMTsSCnXL59DsfMufs/BEZqeSKA&quot;
+nel: {&quot;report_to&quot;:&quot;heroku-nel&quot;,&quot;response_headers&quot;:[&quot;Via&quot;],&quot;max_age&quot;:3600,&quot;success_fraction&quot;:0.01,&quot;failure_fraction&quot;:0.1}
+origin-agent-cluster: ?1
+referrer-policy: strict-origin-when-cross-origin
+report-to: {&quot;group&quot;:&quot;heroku-nel&quot;,&quot;endpoints&quot;:[{&quot;url&quot;:&quot;https://nel.heroku.com/reports?s=LROdZWpcQYHlPR2JrPdUNVY%2Bjd3PI2aWPy0UzXUoOhs%3D\u0026sid=c4c9725f-1ab0-44d8-820f-430df2718e11\u0026ts=1774508754&quot;}],&quot;max_age&quot;:3600}
+reporting-endpoints: heroku-nel=&quot;https://nel.heroku.com/reports?s=LROdZWpcQYHlPR2JrPdUNVY%2Bjd3PI2aWPy0UzXUoOhs%3D&amp;sid=c4c9725f-1ab0-44d8-820f-430df2718e11&amp;ts=1774508754&quot;
+server: cloudflare
+strict-transport-security: max-age=31536000; includeSubDomains
+via: 1.1 heroku-router
+x-content-type-options: nosniff
+x-dns-prefetch-control: off
+x-download-options: noopen
+x-frame-options: DENY
+x-permitted-cross-domain-policies: none
+x-powered-by: ReqRes.in - Deploy backends in 30 seconds
+x-reqres-docs: https://reqres.in
+x-reqres-help: missing_api_key
+x-reqres-message: This API is powered by ReqRes. Deploy your own backend in 30 seconds!
+x-reqres-templates: https://app.reqres.in/templates
+x-reqres-tip: Test against your own data, not fixtures - app.reqres.in/dashboard
+x-reqres-upgrade: https://app.reqres.in/upgrade
+x-request-id: eb8926bd-4407-f04e-f471-b86d86738095
+x-robots-tag: noindex, nofollow
+x-xss-protection: 0
+cf-cache-status: BYPASS
+cf-ray: 9e244f41cefcd442-SEA
+</pre>
+                                </div>
+                                <div class="content-section">
+                                    <strong>Body:</strong>
+                                    <pre class="json-content">{
+  &quot;error&quot; : &quot;missing_api_key&quot;,
+  &quot;message&quot; : &quot;The x-api-key header is required for this endpoint.&quot;,
+  &quot;hint&quot; : &quot;You sent a Bearer token but /api/* endpoints require x-api-key. Bearer tokens are for /app/* endpoints (app user access to scoped data).&quot;,
+  &quot;next_steps&quot; : [ &quot;For admin operations: add x-api-key header instead of Bearer&quot;, &quot;For app user data access: use /app/collections/:slug/records with your Bearer token&quot;, &quot;Get your API key at app.reqres.in/api-keys&quot; ],
+  &quot;docs_url&quot; : &quot;https://app.reqres.in/docs#authentication&quot;,
+  &quot;example_curl&quot; : &quot;curl -H \&quot;x-api-key: YOUR_API_KEY\&quot; https://api.reqres.in/api/collections&quot;,
+  &quot;details&quot; : &quot;Authorization: Bearer was provided but this endpoint expects x-api-key header.&quot;,
+  &quot;_meta&quot; : {
+    &quot;powered_by&quot; : &quot;ReqRes&quot;,
+    &quot;docs_url&quot; : &quot;https://app.reqres.in/documentation&quot;,
+    &quot;upgrade_url&quot; : &quot;https://app.reqres.in/upgrade&quot;,
+    &quot;example_url&quot; : &quot;https://app.reqres.in/examples/notes-app&quot;,
+    &quot;variant&quot; : &quot;v1_b&quot;,
+    &quot;message&quot; : &quot;Missing/invalid key. Grab a free key to keep responses consistent.&quot;,
+    &quot;cta&quot; : {
+      &quot;label&quot; : &quot;Get started&quot;,
+      &quot;url&quot; : &quot;https://app.reqres.in/api-keys&quot;
+    },
+    &quot;context&quot; : &quot;invalid_key&quot;
+  }
+}</pre>
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+                    <div class="table-cell status-cell">
+                        <div class="status-badge fail">FAIL</div>
+                        <div class="status-details">
+                            <div>Code: 401</div>
+                            <div>Time: 511ms</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-row fail" data-status="fail">
+                    <div class="table-cell sno-cell">
+                        <div class="sno">3</div>
+                    </div>
+                    <div class="table-cell testcase-cell">
+                        <div class="testcase-name">getProducts</div>
+                        <div class="testcase-details">
+                            <div class="detail-item"><strong>Method:</strong> GET</div>
+                            <div class="detail-item"><strong>Full URL:</strong> https://reqres.in/api/products</div>
+                            <div class="detail-item"><strong>Time:</strong> 268ms</div>
+                        </div>
+                    </div>
+                    <div class="table-cell request-cell">
+                        <details>
+                            <summary class="toggle-summary">Request Details</summary>
+                            <div class="request-content">
+                                <div class="content-section">
+                                    <strong>Headers:</strong>
+                                    <pre class="headers-content">Authorization: Bearer {{token}}
+</pre>
+                                </div>
+                                <div class="content-section">
+                                    <strong>Body:</strong>
+                                    <pre class="json-content">No body</pre>
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+                    <div class="table-cell response-cell">
+                        <details>
+                            <summary class="toggle-summary">Response Details</summary>
+                            <div class="response-content">
+                                <div class="content-section">
+                                    <strong>Status Code:</strong> <span class="status-code client-error">401</span>
+                                </div>
+                                <div class="content-section">
+                                    <strong>Headers:</strong>
+                                    <pre class="headers-content">date: Thu, 26 Mar 2026 07:05:58 GMT
+content-type: application/json; charset=utf-8
+content-length: 1056
+access-control-allow-origin: *
+cache-control: no-store
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+etag: W/&quot;420-OMTsSCnXL59DsfMufs/BEZqeSKA&quot;
+nel: {&quot;report_to&quot;:&quot;heroku-nel&quot;,&quot;response_headers&quot;:[&quot;Via&quot;],&quot;max_age&quot;:3600,&quot;success_fraction&quot;:0.01,&quot;failure_fraction&quot;:0.1}
+origin-agent-cluster: ?1
+referrer-policy: strict-origin-when-cross-origin
+report-to: {&quot;group&quot;:&quot;heroku-nel&quot;,&quot;endpoints&quot;:[{&quot;url&quot;:&quot;https://nel.heroku.com/reports?s=q5hHtdDUlwCvZcaoR3I8LklQCTWlZ%2FL0WccCX8cY1FQ%3D\u0026sid=c4c9725f-1ab0-44d8-820f-430df2718e11\u0026ts=1774508758&quot;}],&quot;max_age&quot;:3600}
+reporting-endpoints: heroku-nel=&quot;https://nel.heroku.com/reports?s=q5hHtdDUlwCvZcaoR3I8LklQCTWlZ%2FL0WccCX8cY1FQ%3D&amp;sid=c4c9725f-1ab0-44d8-820f-430df2718e11&amp;ts=1774508758&quot;
+server: cloudflare
+strict-transport-security: max-age=31536000; includeSubDomains
+via: 1.1 heroku-router
+x-content-type-options: nosniff
+x-dns-prefetch-control: off
+x-download-options: noopen
+x-frame-options: DENY
+x-permitted-cross-domain-policies: none
+x-powered-by: ReqRes.in - Deploy backends in 30 seconds
+x-reqres-docs: https://reqres.in
+x-reqres-help: missing_api_key
+x-reqres-message: This API is powered by ReqRes. Deploy your own backend in 30 seconds!
+x-reqres-templates: https://app.reqres.in/templates
+x-reqres-tip: Add real user auth to your app with magic codes - reqres.in/docs
+x-reqres-upgrade: https://app.reqres.in/upgrade
+x-request-id: bfbfd47e-f05a-d80e-f45c-c4571939c135
+x-robots-tag: noindex, nofollow
+x-xss-protection: 0
+cf-cache-status: BYPASS
+cf-ray: 9e244f58ae9ad442-SEA
+</pre>
+                                </div>
+                                <div class="content-section">
+                                    <strong>Body:</strong>
+                                    <pre class="json-content">{
+  &quot;error&quot; : &quot;missing_api_key&quot;,
+  &quot;message&quot; : &quot;The x-api-key header is required for this endpoint.&quot;,
+  &quot;hint&quot; : &quot;You sent a Bearer token but /api/* endpoints require x-api-key. Bearer tokens are for /app/* endpoints (app user access to scoped data).&quot;,
+  &quot;next_steps&quot; : [ &quot;For admin operations: add x-api-key header instead of Bearer&quot;, &quot;For app user data access: use /app/collections/:slug/records with your Bearer token&quot;, &quot;Get your API key at app.reqres.in/api-keys&quot; ],
+  &quot;docs_url&quot; : &quot;https://app.reqres.in/docs#authentication&quot;,
+  &quot;example_curl&quot; : &quot;curl -H \&quot;x-api-key: YOUR_API_KEY\&quot; https://api.reqres.in/api/collections&quot;,
+  &quot;details&quot; : &quot;Authorization: Bearer was provided but this endpoint expects x-api-key header.&quot;,
+  &quot;_meta&quot; : {
+    &quot;powered_by&quot; : &quot;ReqRes&quot;,
+    &quot;docs_url&quot; : &quot;https://app.reqres.in/documentation&quot;,
+    &quot;upgrade_url&quot; : &quot;https://app.reqres.in/upgrade&quot;,
+    &quot;example_url&quot; : &quot;https://app.reqres.in/examples/notes-app&quot;,
+    &quot;variant&quot; : &quot;v1_b&quot;,
+    &quot;message&quot; : &quot;Missing/invalid key. Grab a free key to keep responses consistent.&quot;,
+    &quot;cta&quot; : {
+      &quot;label&quot; : &quot;Get started&quot;,
+      &quot;url&quot; : &quot;https://app.reqres.in/api-keys&quot;
+    },
+    &quot;context&quot; : &quot;invalid_key&quot;
+  }
+}</pre>
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+                    <div class="table-cell status-cell">
+                        <div class="status-badge fail">FAIL</div>
+                        <div class="status-details">
+                            <div>Code: 401</div>
+                            <div>Time: 268ms</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-row fail" data-status="fail">
+                    <div class="table-cell sno-cell">
+                        <div class="sno">4</div>
+                    </div>
+                    <div class="table-cell testcase-cell">
+                        <div class="testcase-name">addToCart</div>
+                        <div class="testcase-details">
+                            <div class="detail-item"><strong>Method:</strong> POST</div>
+                            <div class="detail-item"><strong>Full URL:</strong> https://reqres.in/api/cart/add</div>
+                            <div class="detail-item"><strong>Time:</strong> 0ms</div>
+                        </div>
+                    </div>
+                    <div class="table-cell request-cell">
+                        <details>
+                            <summary class="toggle-summary">Request Details</summary>
+                            <div class="request-content">
+                                <div class="content-section">
+                                    <strong>Headers:</strong>
+                                    <pre class="headers-content">Authorization: Bearer {{token}}
+</pre>
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+                    <div class="table-cell response-cell">
+                        <details>
+                            <summary class="toggle-summary">Response Details</summary>
+                            <div class="response-content">
+                                <div class="content-section">
+                                    <strong>Status Code:</strong> <span class="status-code unknown">0</span>
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+                    <div class="table-cell status-cell">
+                        <div class="status-badge fail">FAIL</div>
+                        <div class="status-details">
+                            <div>Code: 0</div>
+                            <div>Time: 0ms</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-row fail" data-status="fail">
+                    <div class="table-cell sno-cell">
+                        <div class="sno">5</div>
+                    </div>
+                    <div class="table-cell testcase-cell">
+                        <div class="testcase-name">createOrder</div>
+                        <div class="testcase-details">
+                            <div class="detail-item"><strong>Method:</strong> POST</div>
+                            <div class="detail-item"><strong>Full URL:</strong> https://reqres.in/api/orders</div>
+                            <div class="detail-item"><strong>Time:</strong> 0ms</div>
+                        </div>
+                    </div>
+                    <div class="table-cell request-cell">
+                        <details>
+                            <summary class="toggle-summary">Request Details</summary>
+                            <div class="request-content">
+                                <div class="content-section">
+                                    <strong>Headers:</strong>
+                                    <pre class="headers-content">Authorization: Bearer {{token}}
+x-user-id: {{userId}}
+</pre>
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+                    <div class="table-cell response-cell">
+                        <details>
+                            <summary class="toggle-summary">Response Details</summary>
+                            <div class="response-content">
+                                <div class="content-section">
+                                    <strong>Status Code:</strong> <span class="status-code unknown">0</span>
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+                    <div class="table-cell status-cell">
+                        <div class="status-badge fail">FAIL</div>
+                        <div class="status-details">
+                            <div>Code: 0</div>
+                            <div>Time: 0ms</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-row fail" data-status="fail">
+                    <div class="table-cell sno-cell">
+                        <div class="sno">6</div>
+                    </div>
+                    <div class="table-cell testcase-cell">
+                        <div class="testcase-name">getOrderStatus</div>
+                        <div class="testcase-details">
+                            <div class="detail-item"><strong>Method:</strong> GET</div>
+                            <div class="detail-item"><strong>Full URL:</strong> https://reqres.in/api/orders/{{orderId}}</div>
+                            <div class="detail-item"><strong>Time:</strong> 269ms</div>
+                        </div>
+                    </div>
+                    <div class="table-cell request-cell">
+                        <details>
+                            <summary class="toggle-summary">Request Details</summary>
+                            <div class="request-content">
+                                <div class="content-section">
+                                    <strong>Headers:</strong>
+                                    <pre class="headers-content">Authorization: Bearer {{token}}
+</pre>
+                                </div>
+                                <div class="content-section">
+                                    <strong>Body:</strong>
+                                    <pre class="json-content">No body</pre>
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+                    <div class="table-cell response-cell">
+                        <details>
+                            <summary class="toggle-summary">Response Details</summary>
+                            <div class="response-content">
+                                <div class="content-section">
+                                    <strong>Status Code:</strong> <span class="status-code client-error">401</span>
+                                </div>
+                                <div class="content-section">
+                                    <strong>Headers:</strong>
+                                    <pre class="headers-content">date: Thu, 26 Mar 2026 07:06:13 GMT
+content-type: application/json; charset=utf-8
+content-length: 1056
+access-control-allow-origin: *
+cache-control: no-store
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+etag: W/&quot;420-OMTsSCnXL59DsfMufs/BEZqeSKA&quot;
+nel: {&quot;report_to&quot;:&quot;heroku-nel&quot;,&quot;response_headers&quot;:[&quot;Via&quot;],&quot;max_age&quot;:3600,&quot;success_fraction&quot;:0.01,&quot;failure_fraction&quot;:0.1}
+origin-agent-cluster: ?1
+referrer-policy: strict-origin-when-cross-origin
+report-to: {&quot;group&quot;:&quot;heroku-nel&quot;,&quot;endpoints&quot;:[{&quot;url&quot;:&quot;https://nel.heroku.com/reports?s=OR%2F2NJlMC2TODSiwELoJbKivVr8S%2BCje7sOhj%2FgV4p4%3D\u0026sid=c4c9725f-1ab0-44d8-820f-430df2718e11\u0026ts=1774508773&quot;}],&quot;max_age&quot;:3600}
+reporting-endpoints: heroku-nel=&quot;https://nel.heroku.com/reports?s=OR%2F2NJlMC2TODSiwELoJbKivVr8S%2BCje7sOhj%2FgV4p4%3D&amp;sid=c4c9725f-1ab0-44d8-820f-430df2718e11&amp;ts=1774508773&quot;
+server: cloudflare
+strict-transport-security: max-age=31536000; includeSubDomains
+via: 1.1 heroku-router
+x-content-type-options: nosniff
+x-dns-prefetch-control: off
+x-download-options: noopen
+x-frame-options: DENY
+x-permitted-cross-domain-policies: none
+x-powered-by: ReqRes.in - Deploy backends in 30 seconds
+x-reqres-docs: https://reqres.in
+x-reqres-help: missing_api_key
+x-reqres-message: This API is powered by ReqRes. Deploy your own backend in 30 seconds!
+x-reqres-templates: https://app.reqres.in/templates
+x-reqres-tip: Test against your own data, not fixtures - app.reqres.in/dashboard
+x-reqres-upgrade: https://app.reqres.in/upgrade
+x-request-id: e67d6573-fdcf-9c28-e202-f057f092217a
+x-robots-tag: noindex, nofollow
+x-xss-protection: 0
+cf-cache-status: BYPASS
+cf-ray: 9e244fba3ab2d442-SEA
+</pre>
+                                </div>
+                                <div class="content-section">
+                                    <strong>Body:</strong>
+                                    <pre class="json-content">{
+  &quot;error&quot; : &quot;missing_api_key&quot;,
+  &quot;message&quot; : &quot;The x-api-key header is required for this endpoint.&quot;,
+  &quot;hint&quot; : &quot;You sent a Bearer token but /api/* endpoints require x-api-key. Bearer tokens are for /app/* endpoints (app user access to scoped data).&quot;,
+  &quot;next_steps&quot; : [ &quot;For admin operations: add x-api-key header instead of Bearer&quot;, &quot;For app user data access: use /app/collections/:slug/records with your Bearer token&quot;, &quot;Get your API key at app.reqres.in/api-keys&quot; ],
+  &quot;docs_url&quot; : &quot;https://app.reqres.in/docs#authentication&quot;,
+  &quot;example_curl&quot; : &quot;curl -H \&quot;x-api-key: YOUR_API_KEY\&quot; https://api.reqres.in/api/collections&quot;,
+  &quot;details&quot; : &quot;Authorization: Bearer was provided but this endpoint expects x-api-key header.&quot;,
+  &quot;_meta&quot; : {
+    &quot;powered_by&quot; : &quot;ReqRes&quot;,
+    &quot;docs_url&quot; : &quot;https://app.reqres.in/documentation&quot;,
+    &quot;upgrade_url&quot; : &quot;https://app.reqres.in/upgrade&quot;,
+    &quot;example_url&quot; : &quot;https://app.reqres.in/examples/notes-app&quot;,
+    &quot;variant&quot; : &quot;v1_b&quot;,
+    &quot;message&quot; : &quot;Missing/invalid key. Grab a free key to keep responses consistent.&quot;,
+    &quot;cta&quot; : {
+      &quot;label&quot; : &quot;Get started&quot;,
+      &quot;url&quot; : &quot;https://app.reqres.in/api-keys&quot;
+    },
+    &quot;context&quot; : &quot;invalid_key&quot;
+  }
+}</pre>
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+                    <div class="table-cell status-cell">
+                        <div class="status-badge fail">FAIL</div>
+                        <div class="status-details">
+                            <div>Code: 401</div>
+                            <div>Time: 269ms</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-row fail" data-status="fail">
+                    <div class="table-cell sno-cell">
+                        <div class="sno">7</div>
+                    </div>
+                    <div class="table-cell testcase-cell">
+                        <div class="testcase-name">updateOrder</div>
+                        <div class="testcase-details">
+                            <div class="detail-item"><strong>Method:</strong> PUT</div>
+                            <div class="detail-item"><strong>Full URL:</strong> https://reqres.in/api/orders/{{orderId}}/status</div>
+                            <div class="detail-item"><strong>Time:</strong> 0ms</div>
+                        </div>
+                    </div>
+                    <div class="table-cell request-cell">
+                        <details>
+                            <summary class="toggle-summary">Request Details</summary>
+                            <div class="request-content">
+                                <div class="content-section">
+                                    <strong>Headers:</strong>
+                                    <pre class="headers-content">Authorization: Bearer {{token}}
+Content-Type: application/json
+</pre>
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+                    <div class="table-cell response-cell">
+                        <details>
+                            <summary class="toggle-summary">Response Details</summary>
+                            <div class="response-content">
+                                <div class="content-section">
+                                    <strong>Status Code:</strong> <span class="status-code unknown">0</span>
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+                    <div class="table-cell status-cell">
+                        <div class="status-badge fail">FAIL</div>
+                        <div class="status-details">
+                            <div>Code: 0</div>
+                            <div>Time: 0ms</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-row fail" data-status="fail">
+                    <div class="table-cell sno-cell">
+                        <div class="sno">8</div>
+                    </div>
+                    <div class="table-cell testcase-cell">
+                        <div class="testcase-name">deleteOrder</div>
+                        <div class="testcase-details">
+                            <div class="detail-item"><strong>Method:</strong> DELETE</div>
+                            <div class="detail-item"><strong>Full URL:</strong> https://reqres.in/api/orders/{{orderId}}</div>
+                            <div class="detail-item"><strong>Time:</strong> 266ms</div>
+                        </div>
+                    </div>
+                    <div class="table-cell request-cell">
+                        <details>
+                            <summary class="toggle-summary">Request Details</summary>
+                            <div class="request-content">
+                                <div class="content-section">
+                                    <strong>Headers:</strong>
+                                    <pre class="headers-content">Authorization: Bearer {{token}}
+</pre>
+                                </div>
+                                <div class="content-section">
+                                    <strong>Body:</strong>
+                                    <pre class="json-content">No body</pre>
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+                    <div class="table-cell response-cell">
+                        <details>
+                            <summary class="toggle-summary">Response Details</summary>
+                            <div class="response-content">
+                                <div class="content-section">
+                                    <strong>Status Code:</strong> <span class="status-code client-error">401</span>
+                                </div>
+                                <div class="content-section">
+                                    <strong>Headers:</strong>
+                                    <pre class="headers-content">date: Thu, 26 Mar 2026 07:06:20 GMT
+content-type: application/json; charset=utf-8
+content-length: 1056
+access-control-allow-origin: *
+cache-control: no-store
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+etag: W/&quot;420-OMTsSCnXL59DsfMufs/BEZqeSKA&quot;
+nel: {&quot;report_to&quot;:&quot;heroku-nel&quot;,&quot;response_headers&quot;:[&quot;Via&quot;],&quot;max_age&quot;:3600,&quot;success_fraction&quot;:0.01,&quot;failure_fraction&quot;:0.1}
+origin-agent-cluster: ?1
+referrer-policy: strict-origin-when-cross-origin
+report-to: {&quot;group&quot;:&quot;heroku-nel&quot;,&quot;endpoints&quot;:[{&quot;url&quot;:&quot;https://nel.heroku.com/reports?s=54Q3zh2DfgM8ato9PYgMxhWCs2Of53ExscOVY6z69WY%3D\u0026sid=c4c9725f-1ab0-44d8-820f-430df2718e11\u0026ts=1774508780&quot;}],&quot;max_age&quot;:3600}
+reporting-endpoints: heroku-nel=&quot;https://nel.heroku.com/reports?s=54Q3zh2DfgM8ato9PYgMxhWCs2Of53ExscOVY6z69WY%3D&amp;sid=c4c9725f-1ab0-44d8-820f-430df2718e11&amp;ts=1774508780&quot;
+server: cloudflare
+strict-transport-security: max-age=31536000; includeSubDomains
+via: 1.1 heroku-router
+x-content-type-options: nosniff
+x-dns-prefetch-control: off
+x-download-options: noopen
+x-frame-options: DENY
+x-permitted-cross-domain-policies: none
+x-powered-by: ReqRes.in - Deploy backends in 30 seconds
+x-reqres-docs: https://reqres.in
+x-reqres-help: missing_api_key
+x-reqres-message: This API is powered by ReqRes. Deploy your own backend in 30 seconds!
+x-reqres-templates: https://app.reqres.in/templates
+x-reqres-tip: Need more than /api/users? Build custom collections - app.reqres.in/dashboard
+x-reqres-upgrade: https://app.reqres.in/upgrade
+x-request-id: eabe7a3e-0c31-36d1-2844-5ffb50d6a942
+x-robots-tag: noindex, nofollow
+x-xss-protection: 0
+cf-cache-status: DYNAMIC
+cf-ray: 9e244fe35c67d442-SEA
+</pre>
+                                </div>
+                                <div class="content-section">
+                                    <strong>Body:</strong>
+                                    <pre class="json-content">{
+  &quot;error&quot; : &quot;missing_api_key&quot;,
+  &quot;message&quot; : &quot;The x-api-key header is required for this endpoint.&quot;,
+  &quot;hint&quot; : &quot;You sent a Bearer token but /api/* endpoints require x-api-key. Bearer tokens are for /app/* endpoints (app user access to scoped data).&quot;,
+  &quot;next_steps&quot; : [ &quot;For admin operations: add x-api-key header instead of Bearer&quot;, &quot;For app user data access: use /app/collections/:slug/records with your Bearer token&quot;, &quot;Get your API key at app.reqres.in/api-keys&quot; ],
+  &quot;docs_url&quot; : &quot;https://app.reqres.in/docs#authentication&quot;,
+  &quot;example_curl&quot; : &quot;curl -H \&quot;x-api-key: YOUR_API_KEY\&quot; https://api.reqres.in/api/collections&quot;,
+  &quot;details&quot; : &quot;Authorization: Bearer was provided but this endpoint expects x-api-key header.&quot;,
+  &quot;_meta&quot; : {
+    &quot;powered_by&quot; : &quot;ReqRes&quot;,
+    &quot;docs_url&quot; : &quot;https://app.reqres.in/documentation&quot;,
+    &quot;upgrade_url&quot; : &quot;https://app.reqres.in/upgrade&quot;,
+    &quot;example_url&quot; : &quot;https://app.reqres.in/examples/notes-app&quot;,
+    &quot;variant&quot; : &quot;v1_b&quot;,
+    &quot;message&quot; : &quot;Missing/invalid key. Grab a free key to keep responses consistent.&quot;,
+    &quot;cta&quot; : {
+      &quot;label&quot; : &quot;Get started&quot;,
+      &quot;url&quot; : &quot;https://app.reqres.in/api-keys&quot;
+    },
+    &quot;context&quot; : &quot;invalid_key&quot;
+  }
+}</pre>
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+                    <div class="table-cell status-cell">
+                        <div class="status-badge fail">FAIL</div>
+                        <div class="status-details">
+                            <div>Code: 401</div>
+                            <div>Time: 266ms</div>
+                        </div>
+                    </div>
+                </div>
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Test Execution Report</title>
+    <style>
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f5f5f5;
+    color: #333;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+header h1 {
+    margin: 0 0 20px 0;
+    font-size: 2.5em;
+    text-align: center;
+}
+
+.summary {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.summary-item {
+    text-align: center;
+}
+
+.summary-item .label {
+    display: block;
+    font-size: 0.9em;
+    opacity: 0.9;
+    margin-bottom: 5px;
+}
+
+.summary-item .value {
+    display: block;
+    font-size: 1.5em;
+    font-weight: bold;
+}
+
+.controls {
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.controls button {
+    background: #007bff;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    margin: 0 5px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background-color 0.3s;
+}
+
+.controls button:hover {
+    background: #0056b3;
+}
+
+.step {
+    background: white;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    overflow: hidden;
+    transition: transform 0.2s;
+}
+
+.step:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+.step-header {
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-left: 5px solid #ddd;
+}
+
+.step-header.success {
+    border-left-color: #28a745;
+    background: linear-gradient(90deg, rgba(40,167,69,0.1) 0%, transparent 100%);
+}
+
+.step-header.fail {
+    border-left-color: #dc3545;
+    background: linear-gradient(90deg, rgba(220,53,69,0.1) 0%, transparent 100%);
+}
+
+.step-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.step-number {
+    background: #6c757d;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 15px;
+    font-size: 0.9em;
+    font-weight: bold;
+}
+
+.step-name {
+    font-weight: bold;
+    font-size: 1.1em;
+}
+
+.step-method {
+    background: #17a2b8;
+    color: white;
+    padding: 3px 8px;
+    border-radius: 3px;
+    font-size: 0.8em;
+    font-weight: bold;
+}
+
+.step-status {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    font-size: 0.9em;
+}
+
+.status-code {
+    padding: 3px 8px;
+    border-radius: 3px;
+    font-weight: bold;
+}
+
+.execution-time {
+    color: #6c757d;
+}
+
+.timestamp {
+    color: #6c757d;
+    font-size: 0.8em;
+}
+
+.error-message {
+    background: #f8d7da;
+    color: #721c24;
+    padding: 15px;
+    border-left: 4px solid #dc3545;
+    margin: 0 20px 10px 20px;
+    border-radius: 0 5px 5px 0;
+}
+
+.step-details {
+    padding: 0 20px 20px 20px;
+}
+
+details {
+    margin-bottom: 15px;
+    border: 1px solid #e9ecef;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+summary {
+    background: #f8f9fa;
+    padding: 15px;
+    cursor: pointer;
+    font-weight: bold;
+    border-bottom: 1px solid #e9ecef;
+    transition: background-color 0.2s;
+}
+
+summary:hover {
+    background: #e9ecef;
+}
+
+.detail-content {
+    padding: 15px;
+}
+
+.detail-row {
+    margin-bottom: 15px;
+}
+
+.detail-row:last-child {
+    margin-bottom: 0;
+}
+
+.detail-row strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #495057;
+}
+
+pre {
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 3px;
+    padding: 10px;
+    overflow-x: auto;
+    font-size: 0.9em;
+    line-height: 1.4;
+    margin: 0;
+}
+
+.json-content {
+    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+
+.hidden {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .container {
+        padding: 10px;
+    }
+    
+    .step-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    
+    .step-info {
+        flex-wrap: wrap;
+    }
+    
+    .step-status {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    
+    .summary {
+        flex-direction: column;
+        gap: 10px;
+    }
+}
+    </style>
+    <script>
+function toggleAll() {
+    const details = document.querySelectorAll('details');
+    const allOpen = Array.from(details).every(detail => detail.open);
+    
+    details.forEach(detail => {
+        detail.open = !allOpen;
+    });
+}
+
+function showOnlyFailed() {
+    const steps = document.querySelectorAll('.step');
+    steps.forEach(step => {
+        if (step.dataset.status === 'fail') {
+            step.classList.remove('hidden');
+        } else {
+            step.classList.add('hidden');
+        }
+    });
+}
+
+function showAll() {
+    const steps = document.querySelectorAll('.step');
+    steps.forEach(step => {
+        step.classList.remove('hidden');
+    });
+}
+
+// Auto-expand failed steps
+document.addEventListener('DOMContentLoaded', function() {
+    const failedSteps = document.querySelectorAll('.step[data-status="fail"] details');
+    failedSteps.forEach(detail => {
+        detail.open = true;
+    });
+});
+    </script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚀 API Test Execution Report</h1>
+            <div class="summary">
+                <div class="summary-item">
+                    <span class="label">Generated:</span>
+                    <span class="value">2026-03-25 23:29:18</span>
+                </div>
+                <div class="summary-item">
+                    <span class="label">Total Steps:</span>
+                    <span class="value">8</span>
+                </div>
+                <div class="summary-item">
+                    <span class="label">Passed:</span>
+                    <span class="value success">0</span>
+                </div>
+                <div class="summary-item">
+                    <span class="label">Failed:</span>
+                    <span class="value fail">8</span>
+                </div>
+            </div>
+        </header>
+        <main>
+            <div class="controls">
+                <button onclick="toggleAll()">Toggle All</button>
+                <button onclick="showOnlyFailed()">Show Only Failed</button>
+                <button onclick="showAll()">Show All</button>
+            </div>
+            <div class="step" data-status="fail">
+                <div class="step-header fail">
+                    <div class="step-info">
+                        <span class="step-number">Step 1</span>
+                        <span class="step-name">login</span>
+                        <span class="step-method">POST</span>
+                    </div>
+                    <div class="step-status">
+                        <span class="status-code">0</span>
+                        <span class="execution-time">16ms</span>
+                        <span class="timestamp">2026-03-25 23:28:42</span>
+                    </div>
+                </div>
+                <div class="error-message">Execution error: payloads/login.json</div>
+                <div class="step-details">
+                    <details class="request-details">
+                        <summary>📤 Request</summary>
+                        <div class="detail-content">
+                            <div class="detail-row">
+                                <strong>URL:</strong> /api/auth/login
+                            </div>
+                            <div class="detail-row">
+                                <strong>Method:</strong> POST
+                            </div>
+                        </div>
+                    </details>
+                    <details class="response-details">
+                        <summary>📥 Response</summary>
+                        <div class="detail-content">
+                            <div class="detail-row">
+                                <strong>Status Code:</strong> 0
+                            </div>
+                        </div>
+                    </details>
+                </div>
+            </div>
+            <div class="step" data-status="fail">
+                <div class="step-header fail">
+                    <div class="step-info">
+                        <span class="step-number">Step 2</span>
+                        <span class="step-name">getProfile</span>
+                        <span class="step-method">GET</span>
+                    </div>
+                    <div class="step-status">
+                        <span class="status-code">401</span>
+                        <span class="execution-time">813ms</span>
+                        <span class="timestamp">2026-03-25 23:28:48</span>
+                    </div>
+                </div>
+                <div class="error-message">❌ Expected status 200 but got 401\n❌ Field not found: response.data.id\n</div>
+                <div class="step-details">
+                    <details class="request-details">
+                        <summary>📤 Request</summary>
+                        <div class="detail-content">
+                            <div class="detail-row">
+                                <strong>URL:</strong> /api/user/profile
+                            </div>
+                            <div class="detail-row">
+                                <strong>Method:</strong> GET
+                            </div>
+                            <div class="detail-row">
+                                <strong>Headers:</strong>
+                                <pre>Authorization: Bearer {{token}}
+</pre>
+                            </div>
+                            <div class="detail-row">
+                                <strong>Body:</strong>
+                                <pre class="json-content">No body</pre>
+                            </div>
+                        </div>
+                    </details>
+                    <details class="response-details">
+                        <summary>📥 Response</summary>
+                        <div class="detail-content">
+                            <div class="detail-row">
+                                <strong>Status Code:</strong> 401
+                            </div>
+                            <div class="detail-row">
+                                <strong>Response Headers:</strong>
+                                <pre>date: Thu, 26 Mar 2026 06:28:49 GMT
+content-type: application/json; charset=utf-8
+content-length: 1056
+access-control-allow-origin: *
+cache-control: no-store
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+etag: W/&quot;420-OMTsSCnXL59DsfMufs/BEZqeSKA&quot;
+nel: {&quot;report_to&quot;:&quot;heroku-nel&quot;,&quot;response_headers&quot;:[&quot;Via&quot;],&quot;max_age&quot;:3600,&quot;success_fraction&quot;:0.01,&quot;failure_fraction&quot;:0.1}
+origin-agent-cluster: ?1
+referrer-policy: strict-origin-when-cross-origin
+report-to: {&quot;group&quot;:&quot;heroku-nel&quot;,&quot;endpoints&quot;:[{&quot;url&quot;:&quot;https://nel.heroku.com/reports?s=KBydIwxiqTSWol%2FjGtJhPG6XCppFKkx%2B%2FVrcVcOt6Vk%3D\u0026sid=c4c9725f-1ab0-44d8-820f-430df2718e11\u0026ts=1774506528&quot;}],&quot;max_age&quot;:3600}
+reporting-endpoints: heroku-nel=&quot;https://nel.heroku.com/reports?s=KBydIwxiqTSWol%2FjGtJhPG6XCppFKkx%2B%2FVrcVcOt6Vk%3D&amp;sid=c4c9725f-1ab0-44d8-820f-430df2718e11&amp;ts=1774506528&quot;
+server: cloudflare
+strict-transport-security: max-age=31536000; includeSubDomains
+via: 1.1 heroku-router
+x-content-type-options: nosniff
+x-dns-prefetch-control: off
+x-download-options: noopen
+x-frame-options: DENY
+x-permitted-cross-domain-policies: none
+x-powered-by: ReqRes.in - Deploy backends in 30 seconds
+x-reqres-docs: https://reqres.in
+x-reqres-help: missing_api_key
+x-reqres-message: This API is powered by ReqRes. Deploy your own backend in 30 seconds!
+x-reqres-templates: https://app.reqres.in/templates
+x-reqres-tip: Need more than /api/users? Build custom collections - app.reqres.in/dashboard
+x-reqres-upgrade: https://app.reqres.in/upgrade
+x-request-id: 02a65561-b22a-90a0-61dd-17fcb9dfbfeb
+x-robots-tag: noindex, nofollow
+x-xss-protection: 0
+cf-cache-status: BYPASS
+cf-ray: 9e2418ecfe0fdb8c-SEA
+</pre>
+                            </div>
+                            <div class="detail-row">
+                                <strong>Response Body:</strong>
+                                <pre class="json-content">{&quot;error&quot;:&quot;missing_api_key&quot;,&quot;message&quot;:&quot;The x-api-key header is required for this endpoint.&quot;,&quot;hint&quot;:&quot;You sent a Bearer token but /api/* endpoints require x-api-key. Bearer tokens are for /app/* endpoints (app user access to scoped data).&quot;,&quot;next_steps&quot;:[&quot;For admin operations: add x-api-key header instead of Bearer&quot;,&quot;For app user data access: use /app/collections/:slug/records with your Bearer token&quot;,&quot;Get your API key at app.reqres.in/api-keys&quot;],&quot;docs_url&quot;:&quot;https://app.reqres.in/docs#authentication&quot;,&quot;example_curl&quot;:&quot;curl -H \&quot;x-api-key: YOUR_API_KEY\&quot; https://api.reqres.in/api/collections&quot;,&quot;details&quot;:&quot;Authorization: Bearer was provided but this endpoint expects x-api-key header.&quot;,&quot;_meta&quot;:{&quot;powered_by&quot;:&quot;ReqRes&quot;,&quot;docs_url&quot;:&quot;https://app.reqres.in/documentation&quot;,&quot;upgrade_url&quot;:&quot;https://app.reqres.in/upgrade&quot;,&quot;example_url&quot;:&quot;https://app.reqres.in/examples/notes-app&quot;,&quot;variant&quot;:&quot;v1_b&quot;,&quot;message&quot;:&quot;Missing/invalid key. Grab a free key to keep responses consistent.&quot;,&quot;cta&quot;:{&quot;label&quot;:&quot;Get started&quot;,&quot;url&quot;:&quot;https://app.reqres.in/api-keys&quot;},&quot;context&quot;:&quot;invalid_key&quot;}}</pre>
+                            </div>
+                        </div>
+                    </details>
+                </div>
+            </div>
+            <div class="step" data-status="fail">
+                <div class="step-header fail">
+                    <div class="step-info">
+                        <span class="step-number">Step 3</span>
+                        <span class="step-name">getProducts</span>
+                        <span class="step-method">GET</span>
+                    </div>
+                    <div class="step-status">
+                        <span class="status-code">401</span>
+                        <span class="execution-time">357ms</span>
+                        <span class="timestamp">2026-03-25 23:28:52</span>
+                    </div>
+                </div>
+                <div class="error-message">❌ Expected status 200 but got 401\n❌ Field not found: response.data\n</div>
+                <div class="step-details">
+                    <details class="request-details">
+                        <summary>📤 Request</summary>
+                        <div class="detail-content">
+                            <div class="detail-row">
+                                <strong>URL:</strong> /api/products
+                            </div>
+                            <div class="detail-row">
+                                <strong>Method:</strong> GET
+                            </div>
+                            <div class="detail-row">
+                                <strong>Headers:</strong>
+                                <pre>Authorization: Bearer {{token}}
+</pre>
+                            </div>
+                            <div class="detail-row">
+                                <strong>Body:</strong>
+                                <pre class="json-content">No body</pre>
+                            </div>
+                        </div>
+                    </details>
+                    <details class="response-details">
+                        <summary>📥 Response</summary>
+                        <div class="detail-content">
+                            <div class="detail-row">
+                                <strong>Status Code:</strong> 401
+                            </div>
+                            <div class="detail-row">
+                                <strong>Response Headers:</strong>
+                                <pre>date: Thu, 26 Mar 2026 06:28:52 GMT
+content-type: application/json; charset=utf-8
+content-length: 1056
+access-control-allow-origin: *
+cache-control: no-store
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+etag: W/&quot;420-OMTsSCnXL59DsfMufs/BEZqeSKA&quot;
+nel: {&quot;report_to&quot;:&quot;heroku-nel&quot;,&quot;response_headers&quot;:[&quot;Via&quot;],&quot;max_age&quot;:3600,&quot;success_fraction&quot;:0.01,&quot;failure_fraction&quot;:0.1}
+origin-agent-cluster: ?1
+referrer-policy: strict-origin-when-cross-origin
+report-to: {&quot;group&quot;:&quot;heroku-nel&quot;,&quot;endpoints&quot;:[{&quot;url&quot;:&quot;https://nel.heroku.com/reports?s=8EWce4dXJCcd7%2FrbCxFbbiIp3ALGoTpJvaPIyjwSLa0%3D\u0026sid=c4c9725f-1ab0-44d8-820f-430df2718e11\u0026ts=1774506532&quot;}],&quot;max_age&quot;:3600}
+reporting-endpoints: heroku-nel=&quot;https://nel.heroku.com/reports?s=8EWce4dXJCcd7%2FrbCxFbbiIp3ALGoTpJvaPIyjwSLa0%3D&amp;sid=c4c9725f-1ab0-44d8-820f-430df2718e11&amp;ts=1774506532&quot;
+server: cloudflare
+strict-transport-security: max-age=31536000; includeSubDomains
+via: 1.1 heroku-router
+x-content-type-options: nosniff
+x-dns-prefetch-control: off
+x-download-options: noopen
+x-frame-options: DENY
+x-permitted-cross-domain-policies: none
+x-powered-by: ReqRes.in - Deploy backends in 30 seconds
+x-reqres-docs: https://reqres.in
+x-reqres-help: missing_api_key
+x-reqres-message: This API is powered by ReqRes. Deploy your own backend in 30 seconds!
+x-reqres-templates: https://app.reqres.in/templates
+x-reqres-tip: Add real user auth to your app with magic codes - reqres.in/docs
+x-reqres-upgrade: https://app.reqres.in/upgrade
+x-request-id: 07cf6a64-eb60-3bd4-4d3c-59d1be1c4068
+x-robots-tag: noindex, nofollow
+x-xss-protection: 0
+cf-cache-status: BYPASS
+cf-ray: 9e241903dc49db8c-SEA
+</pre>
+                            </div>
+                            <div class="detail-row">
+                                <strong>Response Body:</strong>
+                                <pre class="json-content">{&quot;error&quot;:&quot;missing_api_key&quot;,&quot;message&quot;:&quot;The x-api-key header is required for this endpoint.&quot;,&quot;hint&quot;:&quot;You sent a Bearer token but /api/* endpoints require x-api-key. Bearer tokens are for /app/* endpoints (app user access to scoped data).&quot;,&quot;next_steps&quot;:[&quot;For admin operations: add x-api-key header instead of Bearer&quot;,&quot;For app user data access: use /app/collections/:slug/records with your Bearer token&quot;,&quot;Get your API key at app.reqres.in/api-keys&quot;],&quot;docs_url&quot;:&quot;https://app.reqres.in/docs#authentication&quot;,&quot;example_curl&quot;:&quot;curl -H \&quot;x-api-key: YOUR_API_KEY\&quot; https://api.reqres.in/api/collections&quot;,&quot;details&quot;:&quot;Authorization: Bearer was provided but this endpoint expects x-api-key header.&quot;,&quot;_meta&quot;:{&quot;powered_by&quot;:&quot;ReqRes&quot;,&quot;docs_url&quot;:&quot;https://app.reqres.in/documentation&quot;,&quot;upgrade_url&quot;:&quot;https://app.reqres.in/upgrade&quot;,&quot;example_url&quot;:&quot;https://app.reqres.in/examples/notes-app&quot;,&quot;variant&quot;:&quot;v1_b&quot;,&quot;message&quot;:&quot;Missing/invalid key. Grab a free key to keep responses consistent.&quot;,&quot;cta&quot;:{&quot;label&quot;:&quot;Get started&quot;,&quot;url&quot;:&quot;https://app.reqres.in/api-keys&quot;},&quot;context&quot;:&quot;invalid_key&quot;}}</pre>
+                            </div>
+                        </div>
+                    </details>
+                </div>
+            </div>
+            <div class="step" data-status="fail">
+                <div class="step-header fail">
+                    <div class="step-info">
+                        <span class="step-number">Step 4</span>
+                        <span class="step-name">addToCart</span>
+                        <span class="step-method">POST</span>
+                    </div>
+                    <div class="step-status">
+                        <span class="status-code">0</span>
+                        <span class="execution-time">1ms</span>
+                        <span class="timestamp">2026-03-25 23:28:56</span>
+                    </div>
+                </div>
+                <div class="error-message">Execution error: payloads/add_to_cart.json</div>
+                <div class="step-details">
+                    <details class="request-details">
+                        <summary>📤 Request</summary>
+                        <div class="detail-content">
+                            <div class="detail-row">
+                                <strong>URL:</strong> /api/cart/add
+                            </div>
+                            <div class="detail-row">
+                                <strong>Method:</strong> POST
+                            </div>
+                            <div class="detail-row">
+                                <strong>Headers:</strong>
+                                <pre>Authorization: Bearer {{token}}
+</pre>
+                            </div>
+                        </div>
+                    </details>
+                    <details class="response-details">
+                        <summary>📥 Response</summary>
+                        <div class="detail-content">
+                            <div class="detail-row">
+                                <strong>Status Code:</strong> 0
+                            </div>
+                        </div>
+                    </details>
+                </div>
+            </div>
+            <div class="step" data-status="fail">
+                <div class="step-header fail">
+                    <div class="step-info">
+                        <span class="step-number">Step 5</span>
+                        <span class="step-name">createOrder</span>
+                        <span class="step-method">POST</span>
+                    </div>
+                    <div class="step-status">
+                        <span class="status-code">0</span>
+                        <span class="execution-time">0ms</span>
+                        <span class="timestamp">2026-03-25 23:29:02</span>
+                    </div>
+                </div>
+                <div class="error-message">Execution error: payloads/create_order.json</div>
+                <div class="step-details">
+                    <details class="request-details">
+                        <summary>📤 Request</summary>
+                        <div class="detail-content">
+                            <div class="detail-row">
+                                <strong>URL:</strong> /api/orders
+                            </div>
+                            <div class="detail-row">
+                                <strong>Method:</strong> POST
+                            </div>
+                            <div class="detail-row">
+                                <strong>Headers:</strong>
+                                <pre>Authorization: Bearer {{token}}
+x-user-id: {{userId}}
+</pre>
+                            </div>
+                        </div>
+                    </details>
+                    <details class="response-details">
+                        <summary>📥 Response</summary>
+                        <div class="detail-content">
+                            <div class="detail-row">
+                                <strong>Status Code:</strong> 0
+                            </div>
+                        </div>
+                    </details>
+                </div>
+            </div>
+            <div class="step" data-status="fail">
+                <div class="step-header fail">
+                    <div class="step-info">
+                        <span class="step-number">Step 6</span>
+                        <span class="step-name">getOrderStatus</span>
+                        <span class="step-method">GET</span>
+                    </div>
+                    <div class="step-status">
+                        <span class="status-code">401</span>
+                        <span class="execution-time">264ms</span>
+                        <span class="timestamp">2026-03-25 23:29:08</span>
+                    </div>
+                </div>
+                <div class="error-message">❌ Expected status 200 but got 401\n❌ Field not found: response.data.status\n</div>
+                <div class="step-details">
+                    <details class="request-details">
+                        <summary>📤 Request</summary>
+                        <div class="detail-content">
+                            <div class="detail-row">
+                                <strong>URL:</strong> /api/orders/{{orderId}}
+                            </div>
+                            <div class="detail-row">
+                                <strong>Method:</strong> GET
+                            </div>
+                            <div class="detail-row">
+                                <strong>Headers:</strong>
+                                <pre>Authorization: Bearer {{token}}
+</pre>
+                            </div>
+                            <div class="detail-row">
+                                <strong>Body:</strong>
+                                <pre class="json-content">No body</pre>
+                            </div>
+                        </div>
+                    </details>
+                    <details class="response-details">
+                        <summary>📥 Response</summary>
+                        <div class="detail-content">
+                            <div class="detail-row">
+                                <strong>Status Code:</strong> 401
+                            </div>
+                            <div class="detail-row">
+                                <strong>Response Headers:</strong>
+                                <pre>date: Thu, 26 Mar 2026 06:29:08 GMT
+content-type: application/json; charset=utf-8
+content-length: 1056
+access-control-allow-origin: *
+cache-control: no-store
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+etag: W/&quot;420-OMTsSCnXL59DsfMufs/BEZqeSKA&quot;
+nel: {&quot;report_to&quot;:&quot;heroku-nel&quot;,&quot;response_headers&quot;:[&quot;Via&quot;],&quot;max_age&quot;:3600,&quot;success_fraction&quot;:0.01,&quot;failure_fraction&quot;:0.1}
+origin-agent-cluster: ?1
+referrer-policy: strict-origin-when-cross-origin
+report-to: {&quot;group&quot;:&quot;heroku-nel&quot;,&quot;endpoints&quot;:[{&quot;url&quot;:&quot;https://nel.heroku.com/reports?s=QS53wy1pfYXfl2ZNgRIIvXHHUw%2F1mDEiADcAleglkxo%3D\u0026sid=c4c9725f-1ab0-44d8-820f-430df2718e11\u0026ts=1774506548&quot;}],&quot;max_age&quot;:3600}
+reporting-endpoints: heroku-nel=&quot;https://nel.heroku.com/reports?s=QS53wy1pfYXfl2ZNgRIIvXHHUw%2F1mDEiADcAleglkxo%3D&amp;sid=c4c9725f-1ab0-44d8-820f-430df2718e11&amp;ts=1774506548&quot;
+server: cloudflare
+strict-transport-security: max-age=31536000; includeSubDomains
+via: 1.1 heroku-router
+x-content-type-options: nosniff
+x-dns-prefetch-control: off
+x-download-options: noopen
+x-frame-options: DENY
+x-permitted-cross-domain-policies: none
+x-powered-by: ReqRes.in - Deploy backends in 30 seconds
+x-reqres-docs: https://reqres.in
+x-reqres-help: missing_api_key
+x-reqres-message: This API is powered by ReqRes. Deploy your own backend in 30 seconds!
+x-reqres-templates: https://app.reqres.in/templates
+x-reqres-tip: Test against your own data, not fixtures - app.reqres.in/dashboard
+x-reqres-upgrade: https://app.reqres.in/upgrade
+x-request-id: 9cdc3acf-7a77-cc8c-f099-921597e3fbdd
+x-robots-tag: noindex, nofollow
+x-xss-protection: 0
+cf-cache-status: BYPASS
+cf-ray: 9e241965deeddb8c-SEA
+</pre>
+                            </div>
+                            <div class="detail-row">
+                                <strong>Response Body:</strong>
+                                <pre class="json-content">{&quot;error&quot;:&quot;missing_api_key&quot;,&quot;message&quot;:&quot;The x-api-key header is required for this endpoint.&quot;,&quot;hint&quot;:&quot;You sent a Bearer token but /api/* endpoints require x-api-key. Bearer tokens are for /app/* endpoints (app user access to scoped data).&quot;,&quot;next_steps&quot;:[&quot;For admin operations: add x-api-key header instead of Bearer&quot;,&quot;For app user data access: use /app/collections/:slug/records with your Bearer token&quot;,&quot;Get your API key at app.reqres.in/api-keys&quot;],&quot;docs_url&quot;:&quot;https://app.reqres.in/docs#authentication&quot;,&quot;example_curl&quot;:&quot;curl -H \&quot;x-api-key: YOUR_API_KEY\&quot; https://api.reqres.in/api/collections&quot;,&quot;details&quot;:&quot;Authorization: Bearer was provided but this endpoint expects x-api-key header.&quot;,&quot;_meta&quot;:{&quot;powered_by&quot;:&quot;ReqRes&quot;,&quot;docs_url&quot;:&quot;https://app.reqres.in/documentation&quot;,&quot;upgrade_url&quot;:&quot;https://app.reqres.in/upgrade&quot;,&quot;example_url&quot;:&quot;https://app.reqres.in/examples/notes-app&quot;,&quot;variant&quot;:&quot;v1_b&quot;,&quot;message&quot;:&quot;Missing/invalid key. Grab a free key to keep responses consistent.&quot;,&quot;cta&quot;:{&quot;label&quot;:&quot;Get started&quot;,&quot;url&quot;:&quot;https://app.reqres.in/api-keys&quot;},&quot;context&quot;:&quot;invalid_key&quot;}}</pre>
+                            </div>
+                        </div>
+                    </details>
+                </div>
+            </div>
+            <div class="step" data-status="fail">
+                <div class="step-header fail">
+                    <div class="step-info">
+                        <span class="step-number">Step 7</span>
+                        <span class="step-name">updateOrder</span>
+                        <span class="step-method">PUT</span>
+                    </div>
+                    <div class="step-status">
+                        <span class="status-code">0</span>
+                        <span class="execution-time">1ms</span>
+                        <span class="timestamp">2026-03-25 23:29:11</span>
+                    </div>
+                </div>
+                <div class="error-message">Execution error: payloads/update_order.json</div>
+                <div class="step-details">
+                    <details class="request-details">
+                        <summary>📤 Request</summary>
+                        <div class="detail-content">
+                            <div class="detail-row">
+                                <strong>URL:</strong> /api/orders/{{orderId}}/status
+                            </div>
+                            <div class="detail-row">
+                                <strong>Method:</strong> PUT
+                            </div>
+                            <div class="detail-row">
+                                <strong>Headers:</strong>
+                                <pre>Authorization: Bearer {{token}}
+Content-Type: application/json
+</pre>
+                            </div>
+                        </div>
+                    </details>
+                    <details class="response-details">
+                        <summary>📥 Response</summary>
+                        <div class="detail-content">
+                            <div class="detail-row">
+                                <strong>Status Code:</strong> 0
+                            </div>
+                        </div>
+                    </details>
+                </div>
+            </div>
+            <div class="step" data-status="fail">
+                <div class="step-header fail">
+                    <div class="step-info">
+                        <span class="step-number">Step 8</span>
+                        <span class="step-name">deleteOrder</span>
+                        <span class="step-method">DELETE</span>
+                    </div>
+                    <div class="step-status">
+                        <span class="status-code">401</span>
+                        <span class="execution-time">263ms</span>
+                        <span class="timestamp">2026-03-25 23:29:14</span>
+                    </div>
+                </div>
+                <div class="error-message">❌ Expected status 200 but got 401\n❌ Field not found: response.data.deleted\n</div>
+                <div class="step-details">
+                    <details class="request-details">
+                        <summary>📤 Request</summary>
+                        <div class="detail-content">
+                            <div class="detail-row">
+                                <strong>URL:</strong> /api/orders/{{orderId}}
+                            </div>
+                            <div class="detail-row">
+                                <strong>Method:</strong> DELETE
+                            </div>
+                            <div class="detail-row">
+                                <strong>Headers:</strong>
+                                <pre>Authorization: Bearer {{token}}
+</pre>
+                            </div>
+                            <div class="detail-row">
+                                <strong>Body:</strong>
+                                <pre class="json-content">No body</pre>
+                            </div>
+                        </div>
+                    </details>
+                    <details class="response-details">
+                        <summary>📥 Response</summary>
+                        <div class="detail-content">
+                            <div class="detail-row">
+                                <strong>Status Code:</strong> 401
+                            </div>
+                            <div class="detail-row">
+                                <strong>Response Headers:</strong>
+                                <pre>date: Thu, 26 Mar 2026 06:29:14 GMT
+content-type: application/json; charset=utf-8
+content-length: 1056
+access-control-allow-origin: *
+cache-control: no-store
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+etag: W/&quot;420-OMTsSCnXL59DsfMufs/BEZqeSKA&quot;
+nel: {&quot;report_to&quot;:&quot;heroku-nel&quot;,&quot;response_headers&quot;:[&quot;Via&quot;],&quot;max_age&quot;:3600,&quot;success_fraction&quot;:0.01,&quot;failure_fraction&quot;:0.1}
+origin-agent-cluster: ?1
+referrer-policy: strict-origin-when-cross-origin
+report-to: {&quot;group&quot;:&quot;heroku-nel&quot;,&quot;endpoints&quot;:[{&quot;url&quot;:&quot;https://nel.heroku.com/reports?s=TeCmTcpaczzKHr7tz2sYrxOCjxivrDpyT0ec6m4Xd1I%3D\u0026sid=c4c9725f-1ab0-44d8-820f-430df2718e11\u0026ts=1774506554&quot;}],&quot;max_age&quot;:3600}
+reporting-endpoints: heroku-nel=&quot;https://nel.heroku.com/reports?s=TeCmTcpaczzKHr7tz2sYrxOCjxivrDpyT0ec6m4Xd1I%3D&amp;sid=c4c9725f-1ab0-44d8-820f-430df2718e11&amp;ts=1774506554&quot;
+server: cloudflare
+strict-transport-security: max-age=31536000; includeSubDomains
+via: 1.1 heroku-router
+x-content-type-options: nosniff
+x-dns-prefetch-control: off
+x-download-options: noopen
+x-frame-options: DENY
+x-permitted-cross-domain-policies: none
+x-powered-by: ReqRes.in - Deploy backends in 30 seconds
+x-reqres-docs: https://reqres.in
+x-reqres-help: missing_api_key
+x-reqres-message: This API is powered by ReqRes. Deploy your own backend in 30 seconds!
+x-reqres-templates: https://app.reqres.in/templates
+x-reqres-tip: Need more than /api/users? Build custom collections - app.reqres.in/dashboard
+x-reqres-upgrade: https://app.reqres.in/upgrade
+x-request-id: e149aca4-895c-60b9-6989-abbe2ef54981
+x-robots-tag: noindex, nofollow
+x-xss-protection: 0
+cf-cache-status: DYNAMIC
+cf-ray: 9e24198eee20db8c-SEA
+</pre>
+                            </div>
+                            <div class="detail-row">
+                                <strong>Response Body:</strong>
+                                <pre class="json-content">{&quot;error&quot;:&quot;missing_api_key&quot;,&quot;message&quot;:&quot;The x-api-key header is required for this endpoint.&quot;,&quot;hint&quot;:&quot;You sent a Bearer token but /api/* endpoints require x-api-key. Bearer tokens are for /app/* endpoints (app user access to scoped data).&quot;,&quot;next_steps&quot;:[&quot;For admin operations: add x-api-key header instead of Bearer&quot;,&quot;For app user data access: use /app/collections/:slug/records with your Bearer token&quot;,&quot;Get your API key at app.reqres.in/api-keys&quot;],&quot;docs_url&quot;:&quot;https://app.reqres.in/docs#authentication&quot;,&quot;example_curl&quot;:&quot;curl -H \&quot;x-api-key: YOUR_API_KEY\&quot; https://api.reqres.in/api/collections&quot;,&quot;details&quot;:&quot;Authorization: Bearer was provided but this endpoint expects x-api-key header.&quot;,&quot;_meta&quot;:{&quot;powered_by&quot;:&quot;ReqRes&quot;,&quot;docs_url&quot;:&quot;https://app.reqres.in/documentation&quot;,&quot;upgrade_url&quot;:&quot;https://app.reqres.in/upgrade&quot;,&quot;example_url&quot;:&quot;https://app.reqres.in/examples/notes-app&quot;,&quot;variant&quot;:&quot;v1_b&quot;,&quot;message&quot;:&quot;Missing/invalid key. Grab a free key to keep responses consistent.&quot;,&quot;cta&quot;:{&quot;label&quot;:&quot;Get started&quot;,&quot;url&quot;:&quot;https://app.reqres.in/api-keys&quot;},&quot;context&quot;:&quot;invalid_key&quot;}}</pre>
+                            </div>
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

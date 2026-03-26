@@ -1,0 +1,94 @@
+{
+  "order": {
+    "orderId": "",
+    "customerId": "",
+    "sessionId": "",
+    "timestamp": "",
+    "items": [
+      {
+        "productId": "",
+        "quantity": 1,
+        "price": 99.99,
+        "discount": 0.1,
+        "tax": 8.99,
+        "metadata": {
+          "category": "electronics",
+          "brand": "TechCorp",
+          "warranty": "{{randomInt(1,5)}} years",
+          "serialNumber": "{{uuid()}}",
+          "features": ["wifi", "bluetooth", "4k"],
+          "specifications": {
+            "weight": "{{randomInt(1000,5000)}}g",
+            "dimensions": {
+              "length": "{{randomInt(10,50)}}cm",
+              "width": "{{randomInt(10,50)}}cm",
+              "height": "{{randomInt(5,20)}}cm"
+            }
+          }
+        }
+      }
+    ],
+    "billing": {
+      "firstName": "John",
+      "lastName": "Doe",
+      "email": "{{randomEmail()}}",
+      "phone": "{{randomInt(1000000000,9999999999)}}",
+      "address": {
+        "street": "123 {{randomString(10)}} Street",
+        "city": "{{randomString(8)}}",
+        "state": "CA",
+        "zipCode": "{{randomInt(10000,99999)}}",
+        "country": "USA",
+        "coordinates": {
+          "latitude": "{{randomInt(30,40)}}.{{randomInt(100000,999999)}}",
+          "longitude": "-{{randomInt(110,120)}}.{{randomInt(100000,999999)}}"
+        }
+      },
+      "paymentMethod": {
+        "type": "credit_card",
+        "cardNumber": "4111111111111111",
+        "expiryMonth": {{randomInt(1,12)}},
+        "expiryYear": {{randomInt(2024,2030)}},
+        "cvv": "{{randomInt(100,999)}}",
+        "billingAddress": "{{uuid()}}"
+      }
+    },
+    "shipping": {
+      "method": "express",
+      "carrier": "{{randomString(5)}} Express",
+      "trackingNumber": "{{uuid()}}",
+      "estimatedDelivery": "{{date(yyyy-MM-dd)}}",
+      "instructions": "Leave at door",
+      "giftWrap": false,
+      "insurance": true,
+      "signatureRequired": true
+    },
+    "promotions": [
+      {
+        "code": "{{randomString(8).toUpperCase()}}",
+        "discount": 10,
+        "type": "percentage",
+        "applicableItems": ["electronics"],
+        "expiryDate": "{{date(yyyy-MM-dd)}}"
+      }
+    ],
+    "notes": "Order placed via automated test on {{date(yyyy-MM-dd HH:mm:ss)}}",
+    "metadata": {
+      "source": "web",
+      "campaign": "{{randomString(10)}}",
+      "userAgent": "{{randomString(50)}}",
+      "ipAddress": "{{randomInt(1,255)}}.{{randomInt(1,255)}}.{{randomInt(1,255)}}.{{randomInt(1,255)}}",
+      "deviceFingerprint": "{{uuid()}}",
+      "testMode": true
+    },
+    "calculations": {
+      "subtotal": 99.99,
+      "tax": 8.99,
+      "shipping": 15.99,
+      "discount": 9.99,
+      "total": 114.98,
+      "currency": "USD",
+      "exchangeRate": 1.0
+    }
+  }
+}
